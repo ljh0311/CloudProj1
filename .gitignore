@@ -58,8 +58,30 @@ Thumbs.db
 
 # Database backups
 /data/backups/
+
+# Sensitive data files
+/data/users.json
+/data/orders.json
+/data/products.json
+
+# Keep example/template versions
+!/data/users.example.json
+
+# Configuration files with sensitive credentials
+ecosystem.config.js
+
+# Keep example/template versions
+!ecosystem.config.example.js
+
+# Lab documents
 labDocs/2302678_02a-Lab.docx
 labDocs/2302678_02b-Lab.docx
 labDocs/2302678_03-Lab.docx
 labDocs/2302678-04-Lab.docx
 labDocs/2302678-05-Lab.docx
+
+# Scripts with sensitive credentials
+scripts/AWS-start-up-code.sh
+
+# Keep example/template versions
+!scripts/AWS-start-up-code.example.sh

@@ -31,6 +31,9 @@ yarn-error.log*
 .env.test
 .env.production
 .env.deployment
+.env.*.local
+*.env.backup
+.env.backup
 
 # but keep the example
 !.env.example
@@ -67,11 +70,8 @@ Thumbs.db
 # Keep example/template versions
 !/data/users.example.json
 
-# Configuration files with sensitive credentials
-ecosystem.config.js
-
-# Keep example/template versions
-!ecosystem.config.example.js
+# PM2 logs (may include stack traces / URLs)
+logs/
 
 # Lab documents
 labDocs/2302678_02a-Lab.docx

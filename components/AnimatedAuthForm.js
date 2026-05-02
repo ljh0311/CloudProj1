@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useToast } from '@chakra-ui/react';
+import Link from 'next/link';
 
 export default function AnimatedAuthForm() {
     const [formData, setFormData] = useState({
@@ -405,9 +406,16 @@ export default function AnimatedAuthForm() {
                             {isLoading ? 'Logging in...' : 'Login'}
                         </button>
 
-                        <span className="bottom_text">
-                            Don&apos;t have an account? 
-                            <label htmlFor="register_toggle" className="swtich" onClick={handleToggleChange}>Sign Up</label>
+                        <span className="bottom_text" style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
+                            <span>
+                                Don&apos;t have an account? 
+                                <label htmlFor="register_toggle" className="swtich" onClick={handleToggleChange}>Sign Up</label>
+                            </span>
+                            <span>
+                                <Link href="/forgot-password" style={{ color: '#fff', textDecoration: 'underline', cursor: 'pointer' }}>
+                                    Forgot Password?
+                                </Link>
+                            </span>
                         </span>
                     </form>
                     

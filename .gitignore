@@ -85,3 +85,9 @@ scripts/AWS-start-up-code.sh
 
 # Keep example/template versions
 !scripts/AWS-start-up-code.example.sh
+
+# Local-only: email lists for reset-user-passwords.js (never commit real addresses)
+scripts/reset-users.local.json
+
+# Optional local overrides for deploy paths / secrets
+scripts/deploy.local.sh

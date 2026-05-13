@@ -1,8 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     reactStrictMode: true,
-    swcMinify: true,
     output: 'standalone',
+    serverExternalPackages: ['mysql2'],
     env: {
         MYSQL_HOST: process.env.MYSQL_HOST,
         MYSQL_USER: process.env.MYSQL_USER,
@@ -12,11 +12,13 @@ const nextConfig = {
         NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
         NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL
     },
-    experimental: {
-        serverComponentsExternalPackages: ['mysql2']
-    },
     images: {
-        domains: ['44.201.154.170', 'localhost'],
+        remotePatterns: [
+            { protocol: 'http', hostname: '44.201.154.170', pathname: '/**' },
+            { protocol: 'https', hostname: '44.201.154.170', pathname: '/**' },
+            { protocol: 'http', hostname: 'localhost', pathname: '/**' },
+            { protocol: 'https', hostname: 'localhost', pathname: '/**' }
+        ],
         unoptimized: true
     },
     // Server configuration should be set through environment variables

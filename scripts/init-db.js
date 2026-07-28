@@ -91,12 +91,19 @@ async function initializeDatabase() {
             )
         `);
 
-        // Add default admin user
-        const hashedPassword = await bcrypt.hash('admin123', 10);
-        await connection.execute(
-            'INSERT INTO users (id, name, email, password, role) VALUES (?, ?, ?, ?, ?)',
-            [uuidv4(), 'Admin', 'admin@kappy.com', hashedPassword, 'admin']
-        );
+        // Add default admin user (only if ADMIN_PASSWORD is set)
+        if (process.env.ADMIN_PASSWORD) {
+            const adminEmail = process.env.DEFAULT_ADMIN_EMAIL || 'admin@kappy.com';
+            const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
+            await connection.execute(
+                'INSERT INTO users (id, name, email, password, role) VALUES (?, ?, ?, ?, ?)',
+                [uuidv4(), 'Admin', adminEmail, hashedPassword, 'admin']
+            );
+            console.log('✅ Default admin user created');
+        } else {
+            console.log('⚠️ ADMIN_PASSWORD not set - skipping admin user creation');
+            console.log('   Set ADMIN_PASSWORD in .env.local to create default admin user');
+        }
 
         // Add sample products
         const sampleProducts = [

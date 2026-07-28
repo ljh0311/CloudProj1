@@ -116,18 +116,25 @@ async function createTables(connection) {
   console.log('📥 Adding initial data...');
   
   // Add default admin user if not exists
+  const adminEmail = process.env.DEFAULT_ADMIN_EMAIL || 'admin@kappy.com';
   const [adminExists] = await connection.execute(
     'SELECT COUNT(*) as count FROM users WHERE email = ?',
-    ['admin@kappy.com']
+    [adminEmail]
   );
 
   if (adminExists[0].count === 0) {
-    console.log('➕ Adding default admin user...');
-    const hashedPassword = await bcrypt.hash('admin123', 10);
-    await connection.execute(
-      'INSERT INTO users (id, name, email, password, role) VALUES (?, ?, ?, ?, ?)',
-      [uuidv4(), 'Admin', 'admin@kappy.com', hashedPassword, 'admin']
-    );
+    if (process.env.ADMIN_PASSWORD) {
+      console.log('➕ Adding default admin user...');
+      const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
+      await connection.execute(
+        'INSERT INTO users (id, name, email, password, role) VALUES (?, ?, ?, ?, ?)',
+        [uuidv4(), 'Admin', adminEmail, hashedPassword, 'admin']
+      );
+      console.log('✅ Admin user created');
+    } else {
+      console.log('⚠️ ADMIN_PASSWORD not set - skipping admin user creation');
+      console.log('   Set ADMIN_PASSWORD in .env.production to create default admin user');
+    }
   }
 
   // Add sample products if not exists

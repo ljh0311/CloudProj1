@@ -101,13 +101,26 @@ if ! pm2 pid kappy > /dev/null; then
     exit 1
 fi
 
+# Health check URL: override with HEALTHCHECK_URL, else EC2 metadata public IP, else localhost
+if [ -z "${HEALTHCHECK_URL:-}" ]; then
+    TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" \
+        -H "X-aws-ec2-metadata-token-ttl-seconds: 21600" 2>/dev/null || true)
+    META_IP=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
+        http://169.254.169.254/latest/meta-data/public-ipv4 2>/dev/null || true)
+    if [ -n "$META_IP" ]; then
+        HEALTHCHECK_URL="http://${META_IP}:3000/api/health"
+    else
+        HEALTHCHECK_URL="${HEALTHCHECK_URL_FALLBACK:-http://127.0.0.1:3000/api/health}"
+    fi
+fi
+
 # Health check with retries
-echo "🏥 Running health check..."
+echo "🏥 Running health check against: $HEALTHCHECK_URL"
 max_attempts=5
 attempt=1
 while [ $attempt -le $max_attempts ]; do
     echo "Health check attempt $attempt of $max_attempts..."
-    response=$(curl -s http://44.201.154.170:3000/api/health)
+    response=$(curl -s "$HEALTHCHECK_URL")
     if [ $? -eq 0 ]; then
         echo "Response: $response"
         if echo "$response" | grep -q '"status":"healthy"'; then
@@ -133,22 +146,13 @@ done
 echo """
 ✅ Deployment completed successfully!
 
-Instance Details:
-----------------
-Instance ID: i-027edf2fe474ed2b2
-Public IP: 44.201.154.170
-Private IP: 172.31.95.243
-Hostname: ip-172-31-95-243.ec2.internal
-
-URLs:
------
-Application: http://44.201.154.170:3000
-API: http://44.201.154.170:3000/api
-Health Check: http://44.201.154.170:3000/api/health
+Health check used: $HEALTHCHECK_URL
 
 Monitor with:
 ------------
 PM2 Status: pm2 status
 PM2 Logs: pm2 logs kappy
 System Resources: htop
+
+Tip: set HEALTHCHECK_URL before running this script if metadata is unavailable (e.g. http://YOUR_IP:3000/api/health).
 """ 

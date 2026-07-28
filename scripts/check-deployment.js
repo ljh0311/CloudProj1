@@ -45,14 +45,67 @@ async function checkDeployment() {
 
         // Check network connectivity
         console.log('\n🌐 Checking network connectivity...');
-        const ip = '54.159.253.0'; // Hardcoded IP
-        results.network.publicIP = ip;
-        console.log(`✅ Public IP: ${ip}`);
-
-        // Check if IP is in environment variables
-        const envIP = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL).hostname : null;
-        if (envIP && envIP !== ip) {
-            console.log(`⚠️ Warning: Environment IP (${envIP}) differs from detected IP (${ip})`);
+        
+        // Get IP from environment variable or EC2 metadata
+        let ip = process.env.PUBLIC_IP || process.env.EC2_PUBLIC_IP;
+        
+        // Try to get from NEXT_PUBLIC_API_URL if not set
+        if (!ip && process.env.NEXT_PUBLIC_API_URL) {
+            try {
+                ip = new URL(process.env.NEXT_PUBLIC_API_URL).hostname;
+            } catch (e) {
+                // Invalid URL, continue
+            }
+        }
+        
+        // If still not set, try EC2 metadata (only works on EC2)
+        if (!ip) {
+            try {
+                const http = require('http');
+                const token = await new Promise((resolve, reject) => {
+                    const req = http.request({
+                        method: 'PUT',
+                        hostname: '169.254.169.254',
+                        path: '/latest/api/token',
+                        headers: { 'X-aws-ec2-metadata-token-ttl-seconds': '21600' },
+                        timeout: 2000
+                    }, (res) => {
+                        let data = '';
+                        res.on('data', chunk => data += chunk);
+                        res.on('end', () => resolve(data));
+                    });
+                    req.on('error', reject);
+                    req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+                    req.end();
+                });
+                
+                ip = await new Promise((resolve, reject) => {
+                    const req = http.get({
+                        hostname: '169.254.169.254',
+                        path: '/latest/meta-data/public-ipv4',
+                        headers: { 'X-aws-ec2-metadata-token': token },
+                        timeout: 2000
+                    }, (res) => {
+                        let data = '';
+                        res.on('data', chunk => data += chunk);
+                        res.on('end', () => resolve(data.trim()));
+                    });
+                    req.on('error', reject);
+                    req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+                });
+            } catch (err) {
+                // Not on EC2 or metadata service unavailable
+                console.log('⚠️ Could not detect public IP automatically');
+                console.log('   Set PUBLIC_IP or EC2_PUBLIC_IP environment variable');
+            }
+        }
+        
+        if (!ip) {
+            console.log('❌ Public IP not found. Set PUBLIC_IP or EC2_PUBLIC_IP environment variable');
+            results.network.publicIP = 'Not set';
+        } else {
+            results.network.publicIP = ip;
+            console.log(`✅ Public IP: ${ip}`);
         }
 
         // Check ports

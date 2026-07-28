@@ -15,12 +15,21 @@ async function checkAuthConfig() {
 
     // Check database connection
     console.log('\n2. Database Connection:');
+    
+    // Require environment variables - no fallbacks for security
+    if (!process.env.DB_HOST || !process.env.DB_USER || !process.env.DB_PASSWORD || !process.env.DB_NAME) {
+        console.error('❌ Missing required database environment variables!');
+        console.error('Required: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME');
+        console.error('Please set these in your .env file');
+        return;
+    }
+    
     try {
         const connection = await mysql.createConnection({
-            host: process.env.DB_HOST || 'localhost',
-            user: process.env.DB_USER || 'root',
-            password: process.env.DB_PASSWORD || 'KappyAdmin',
-            database: process.env.DB_NAME || 'kappy_db'
+            host: process.env.DB_HOST,
+            user: process.env.DB_USER,
+            password: process.env.DB_PASSWORD,
+            database: process.env.DB_NAME
         });
 
         // Test connection

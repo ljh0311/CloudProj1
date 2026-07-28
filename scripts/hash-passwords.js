@@ -39,11 +39,17 @@ async function hashPasswords() {
 
 async function resetAdminPassword() {
     try {
+        if (!process.env.ADMIN_PASSWORD) {
+            console.log('⚠️ ADMIN_PASSWORD not set - skipping admin password reset');
+            console.log('   Set ADMIN_PASSWORD environment variable to reset admin password');
+            return;
+        }
+
         console.log('Resetting admin password...');
-        const adminEmail = 'admin@kappy.com';
+        const adminEmail = process.env.DEFAULT_ADMIN_EMAIL || 'admin@kappy.com';
         
-        // Hash the new password
-        const hashedPassword = await bcrypt.hash('admin123', 12);
+        // Hash the new password from environment variable
+        const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
         
         // Update admin password in database
         const result = await executeQuery(
@@ -66,9 +72,9 @@ async function resetAdminPassword() {
                 throw new Error('Failed to create admin user');
             }
 
-            console.log('Admin user created with default password');
+            console.log('✅ Admin user created with new password');
         } else {
-            console.log('Admin password reset successfully');
+            console.log('✅ Admin password reset successfully');
         }
     } catch (error) {
         console.error('Error resetting admin password:', error);

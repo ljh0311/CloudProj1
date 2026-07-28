@@ -53,6 +53,11 @@ import AnimatedBackground from '../../components/AnimatedBackground';
 import { formatDate } from '../../utils/dateFormatter';
 import { getSession } from 'next-auth/react';
 
+const nativeSelectOptionStyle = {
+    color: 'black',
+    backgroundColor: 'white',
+};
+
 // Product Form Component
 const ProductForm = ({ initialData, onSubmit, onClose }) => {
     const [formData, setFormData] = useState(initialData || {
@@ -98,10 +103,10 @@ const ProductForm = ({ initialData, onSubmit, onClose }) => {
                 <FormControl isRequired>
                     <FormLabel>Category</FormLabel>
                     <Select name="category" value={formData.category} onChange={handleChange}>
-                        <option value="Graphic Tees">Graphic Tees</option>
-                        <option value="Band Tees">Band Tees</option>
-                        <option value="Basic Tees">Basic Tees</option>
-                        <option value="Sports">Sports</option>
+                        <option value="Graphic Tees" style={nativeSelectOptionStyle}>Graphic Tees</option>
+                        <option value="Band Tees" style={nativeSelectOptionStyle}>Band Tees</option>
+                        <option value="Basic Tees" style={nativeSelectOptionStyle}>Basic Tees</option>
+                        <option value="Sports" style={nativeSelectOptionStyle}>Sports</option>
                     </Select>
                 </FormControl>
 
@@ -188,8 +193,8 @@ const UserForm = ({ initialData, onSubmit, onClose }) => {
                 <FormControl isRequired>
                     <FormLabel>Role</FormLabel>
                     <Select name="role" value={formData.role} onChange={handleChange}>
-                        <option value="customer">Customer</option>
-                        <option value="admin">Admin</option>
+                        <option value="customer" style={nativeSelectOptionStyle}>Customer</option>
+                        <option value="admin" style={nativeSelectOptionStyle}>Admin</option>
                     </Select>
                 </FormControl>
 
@@ -243,11 +248,11 @@ const OrdersPanel = ({ orders, onUpdateStatus, onDeleteOrder }) => {
                                     color="white"
                                     borderColor="whiteAlpha.300"
                                 >
-                                    <option value="pending">Pending</option>
-                                    <option value="processing">Processing</option>
-                                    <option value="shipped">Shipped</option>
-                                    <option value="delivered">Delivered</option>
-                                    <option value="cancelled">Cancelled</option>
+                                    <option value="pending" style={nativeSelectOptionStyle}>Pending</option>
+                                    <option value="processing" style={nativeSelectOptionStyle}>Processing</option>
+                                    <option value="shipped" style={nativeSelectOptionStyle}>Shipped</option>
+                                    <option value="delivered" style={nativeSelectOptionStyle}>Delivered</option>
+                                    <option value="cancelled" style={nativeSelectOptionStyle}>Cancelled</option>
                                 </Select>
                             </Td>
                             <Td>

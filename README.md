@@ -1,5 +1,7 @@
 # KAPPY - Vintage Streetwear E-commerce Platform
 
+> **Project status (Aug 2026):** This repository is **archived** and no longer under active development. The e-commerce scope is on hold. The codebase remains as a reference implementation (Next.js shop, auth, AWS deployment notes).
+
 A modern e-commerce platform specializing in vintage streetwear, built with Next.js and designed for Singapore's youth fashion scene.
 
 [![Next.js](https://img.shields.io/badge/Next.js-13.0-black)](https://nextjs.org/)
